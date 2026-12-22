@@ -1,11 +1,41 @@
 # -*- coding: utf-8 -*-
 import logging
 from itertools import chain
+from unittest.mock import patch
 
 from nmdc_client import NMDCSearch
 from nmdc_client.config import API_BASE_URL
 
 logger = logging.getLogger(__name__)
+
+
+def test_get_linked_instances_inclusion_flags():
+    ll_client = NMDCSearch(api_base_url=API_BASE_URL)
+    with patch("requests.get") as mock_get:
+        mock_get.return_value.status_code = 200
+        mock_get.return_value.json.return_value = {"resources": []}
+
+        ll_client.get_linked_instances(
+            ids="nmdc:sty-11-example",
+            include_superseded=True,
+            include_failed=False,
+        )
+
+    assert mock_get.call_args.kwargs["params"]["include_superseded"] is True
+    assert mock_get.call_args.kwargs["params"]["include_failed"] is False
+
+
+def test_association_passes_inclusion_flags():
+    ll_client = NMDCSearch(api_base_url=API_BASE_URL)
+    with patch.object(ll_client, "get_linked_instances", return_value=[]) as mock_get:
+        ll_client.get_linked_instances_and_associate_ids(
+            ids="nmdc:sty-11-example",
+            include_superseded=False,
+            include_failed=True,
+        )
+
+    assert mock_get.call_args.kwargs["include_superseded"] is False
+    assert mock_get.call_args.kwargs["include_failed"] is True
 
 
 def test_get_linked_instance():

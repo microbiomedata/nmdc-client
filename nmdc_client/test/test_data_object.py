@@ -1,10 +1,28 @@
 # -*- coding: utf-8 -*-
 import logging
+from unittest.mock import patch
 
 from nmdc_client import DataObjectSearch
 from nmdc_client.config import API_BASE_URL
 
 logger = logging.getLogger(__name__)
+
+
+def test_get_data_objects_for_study_inclusion_flags():
+    do_search = DataObjectSearch(api_base_url=API_BASE_URL)
+    with patch("requests.get") as mock_get:
+        mock_get.return_value.json.return_value = []
+
+        do_search.get_data_objects_for_study(
+            "nmdc:sty-11-example",
+            include_superseded=True,
+            include_failed=False,
+        )
+
+    assert mock_get.call_args.kwargs["params"] == {
+        "include_superseded": True,
+        "include_failed": False,
+    }
 
 
 def test_get_data_objects_for_study():
