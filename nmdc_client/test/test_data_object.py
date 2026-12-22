@@ -41,13 +41,17 @@ def test_get_data_objects_for_study():
 
 def test_get_data_objects_for_studies():
     """
-    Test the (deprecated) get_data_objects_for_studies (plural) method.
+    Test that the deprecated plural method forwards the inclusion flags.
     """
     do_search = DataObjectSearch(api_base_url=API_BASE_URL)
-
     study_id = "nmdc:sty-11-aygzgv51"
-    results = do_search.get_data_objects_for_studies(study_id)
-    logger.debug(f"Results: {results}")
-    assert results
-    assert len(results) > 0
-    assert "data_objects" in results[0]
+    expected_results = [{"data_objects": []}]
+    with patch.object(
+        do_search, "get_data_objects_for_study", return_value=expected_results
+    ) as mock_get_data_objects:
+        results = do_search.get_data_objects_for_studies(study_id)
+
+    assert results == expected_results
+    mock_get_data_objects.assert_called_once_with(
+        study_id, include_superseded=True, include_failed=True
+    )
