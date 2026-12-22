@@ -14,7 +14,9 @@ def test_get_data_objects_for_study():
     do_search = DataObjectSearch(api_base_url=API_BASE_URL)
 
     study_id = "nmdc:sty-11-aygzgv51"
-    results = do_search.get_data_objects_for_study(study_id)
+    results = do_search.get_data_objects_for_study(
+        study_id, include_superseded=True, include_failed=True
+    )
     logger.debug(f"Results: {results}")
     assert results
     assert len(results) > 0

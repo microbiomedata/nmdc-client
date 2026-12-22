@@ -38,6 +38,8 @@ class DataObjectSearch(CollectionSearch):
         self,
         study_id: str,
         max_page_size: Optional[int] = None,
+        include_superseded: bool = True,
+        include_failed: bool = True,
     ) -> list[dict]:
         """
         Deprecated alias for `get_data_objects_for_study`.
@@ -47,9 +49,18 @@ class DataObjectSearch(CollectionSearch):
             Deprecated since version 0.7.0. Use `get_data_objects_for_study` instead.
         """
         _ = max_page_size
-        return self.get_data_objects_for_study(study_id)
+        return self.get_data_objects_for_study(
+            study_id,
+            include_superseded=include_superseded,
+            include_failed=include_failed,
+        )
 
-    def get_data_objects_for_study(self, study_id: str) -> list[dict]:
+    def get_data_objects_for_study(
+        self,
+        study_id: str,
+        include_superseded: bool = True,
+        include_failed: bool = True,
+    ) -> list[dict]:
         """
         Get all data objects related to the specified study.
 
@@ -57,6 +68,10 @@ class DataObjectSearch(CollectionSearch):
         ----------
         study_id
             The ID of the study.
+        include_superseded
+            Whether to include superseded workflow executions and data objects.
+        include_failed
+            Whether to include failed planned processes.
 
         Returns
         -------
@@ -73,6 +88,10 @@ class DataObjectSearch(CollectionSearch):
         try:
             response = requests.get(
                 url,
+                params={
+                    "include_superseded": include_superseded,
+                    "include_failed": include_failed,
+                },
                 headers=self._build_http_request_headers(),
             )
             response.raise_for_status()

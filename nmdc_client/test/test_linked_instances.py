@@ -527,7 +527,10 @@ def test_get_linked_instance_mutiple_types():
     ll_client = NMDCSearch(api_base_url=API_BASE_URL)
     ids = ["nmdc:bsm-11-002vgm56", "nmdc:bsm-11-006pnx90"]
     result = ll_client.get_linked_instances(
-        types=["nmdc:Study", "nmdc:DataObject"], ids=ids
+        types=["nmdc:Study", "nmdc:DataObject"],
+        ids=ids,
+        include_superseded=True,
+        include_failed=True,
     )
 
     assert "nmdc:DataObject" and "nmdc:Study" in [x["type"] for x in result]
@@ -560,7 +563,10 @@ def test_get_linked_instance_hydrate():
 def test_association():
     ll_client = NMDCSearch(api_base_url=API_BASE_URL)
     association = ll_client.get_linked_instances_and_associate_ids(
-        types=["nmdc:Study"], ids=["nmdc:bsm-11-002vgm56", "nmdc:bsm-11-006pnx90"]
+        types=["nmdc:Study"],
+        ids=["nmdc:bsm-11-002vgm56", "nmdc:bsm-11-006pnx90"],
+        include_superseded=True,
+        include_failed=True,
     )
     assert (
         "nmdc:bsm-11-002vgm56" in association.keys()

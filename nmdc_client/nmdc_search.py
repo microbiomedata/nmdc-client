@@ -39,6 +39,8 @@ class NMDCSearch(NMDCAPIClient):
         hydrate: bool = False,
         types: list[str] | str | None = None,
         max_page_size: int = 500,
+        include_superseded: bool = True,
+        include_failed: bool = True,
     ) -> list[dict]:
         """
         Retrieve linked instances for the given IDs from the NMDC API.
@@ -61,6 +63,10 @@ class NMDCSearch(NMDCAPIClient):
             types are returned. Example: ["nmdc:Study", "nmdc:Biosample", "nmdc:MassSpectrometry"].
         max_page_size
             The maximum number of records to return per page.
+        include_superseded
+            Whether to include superseded workflow executions and data objects.
+        include_failed
+            Whether to include failed planned processes.
 
         Returns
         -------
@@ -84,6 +90,8 @@ class NMDCSearch(NMDCAPIClient):
                 "ids": batch,
                 "hydrate": hydrate,
                 "max_page_size": max_page_size,
+                "include_superseded": include_superseded,
+                "include_failed": include_failed,
             }
             response = requests.get(
                 url=url,
@@ -100,6 +108,8 @@ class NMDCSearch(NMDCAPIClient):
                             "types": types,
                             "ids": batch,
                             "page_token": next_page,
+                            "include_superseded": include_superseded,
+                            "include_failed": include_failed,
                         }
                         response = requests.get(
                             url=url,
@@ -122,6 +132,8 @@ class NMDCSearch(NMDCAPIClient):
         types: list[str] | str | None = None,
         hydrate: bool = False,
         max_page_size: int = 500,
+        include_superseded: bool = True,
+        include_failed: bool = True,
     ) -> dict[str, list[dict | str]]:
         """
         Retrieve linked instances for the given IDs from the NMDC API and associate them with the input IDs.
@@ -144,6 +156,10 @@ class NMDCSearch(NMDCAPIClient):
             Whether to include full documents in the response.
         max_page_size
             The maximum number of records to return per page.
+        include_superseded
+            Whether to include superseded workflow executions and data objects.
+        include_failed
+            Whether to include failed planned processes.
 
         Returns
         -------
@@ -152,7 +168,12 @@ class NMDCSearch(NMDCAPIClient):
         """
         # get the linked instances
         linked_instances = self.get_linked_instances(
-            types=types, ids=ids, hydrate=hydrate, max_page_size=max_page_size
+            types=types,
+            ids=ids,
+            hydrate=hydrate,
+            max_page_size=max_page_size,
+            include_superseded=include_superseded,
+            include_failed=include_failed,
         )
         association: dict[str, list[dict | str]] = {}
         # loop through the linked instances and build the association
